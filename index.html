@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Surprise</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff4757;
+            --secondary-color: #2f3542;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgb(247, 180, 180);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 380px;
+            position: relative;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Page Transitions */
+        .page {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 20px; }
+
+        /* Slider Styles */
+        .slider-track {
+            width: 100%;
+            height: 65px;
+            background: #f1f2f6;
+            border-radius: 50px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            box-sizing: border-box;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .slider-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: #a4b0be;
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
+        .slider-handle {
+            width: 55px;
+            height: 55px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: grab;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+            touch-action: none;
+        }
+
+        /* Typing Styles */
+        #typing-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            line-height: 1.5;
+        }
+
+        .cursor {
+            border-left: 3px solid var(--primary-color);
+            margin-left: 5px;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="page1" class="page">
+            <h1>🎉 Ready?</h1>
+            <p>Slide to reveal your birthday gift!</p>
+            <div class="slider-track" id="track">
+                <div class="slider-text">SLIDE TO START</div>
+                <div class="slider-handle" id="handle">→</div>
+            </div>
+        </div>
+
+        <div id="page2" class="page hidden">
+            <div id="typing-text"></div>
+        </div>
+    </div>
+
+    <script>
+        const handle = document.getElementById('handle');
+        const track = document.getElementById('track');
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const typingArea = document.getElementById('typing-text');
+
+        let isDragging = false;
+        let startX = 0;
+        let maxSlide = track.offsetWidth - handle.offsetWidth - 10;
+        const imgUrl = "https://github.com/user-attachments/assets/5051b4d9-d69a-4673-baf3-9f7e12faddc9";
+
+        // Slider Interaction
+        handle.addEventListener('mousedown', startDrag);
+        window.addEventListener('mousemove', drag);
+        window.addEventListener('mouseup', endDrag);
+        handle.addEventListener('touchstart', startDrag);
+        window.addEventListener('touchmove', drag);
+        window.addEventListener('touchend', endDrag);
+
+        function startDrag(e) {
+            isDragging = true;
+            startX = (e.type === 'touchstart') ? e.touches[0].clientX : e.clientX;
+            handle.style.transition = 'none';
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            let currentX = (e.type === 'touchmove') ? e.touches[0].clientX : e.clientX;
+            let moveX = currentX - startX;
+            if (moveX < 0) moveX = 0;
+            if (moveX > maxSlide) moveX = maxSlide;
+            handle.style.transform = `translateX(${moveX}px)`;
+
+            if (moveX >= maxSlide) {
+                isDragging = false;
+                goToNextPage();
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            handle.style.transition = 'transform 0.3s ease-out';
+            handle.style.transform = 'translateX(0px)';
+        }
+
+        // Transition Logic
+        function goToNextPage() {
+            // Fade out Page 1
+            page1.style.opacity = '0';
+            setTimeout(() => {
+                page1.classList.add('hidden');
+                
+                // Show Page 2
+                page2.classList.remove('hidden');
+                setTimeout(() => {
+                    page2.style.opacity = '1';
+                    page2.style.transform = 'translateY(0)';
+                    startTyping("Happy Birthday, Palak! 🎂 Maana ki hum bohot door hain ek doosre se, par sach toh yeh hai ki tum mere dil ke sabse kareeb ho. Distance se dosti kam nahi hoti, balki aur gehri ho jati hai. I really miss our fights with thappad, and loveful moments. Hamesha aise hi muskurati rehna. Love you loads, meri kaddu! ❤️✨");
+                }, 50);
+            }, 500);
+        }
+
+        // Typing Effect
+        function startTyping(text) {
+            let i = 0;
+            typingArea.innerHTML = "";
+            
+            function type() {
+                if (i < text.length) {
+                    // Handle line breaks
+                    if(text.charAt(i) === "\n") {
+                        typingArea.innerHTML += "<br>";
+                    } else {
+                        typingArea.innerHTML += text.charAt(i);
+                    }
+                    i++;
+                    setTimeout(type, 60);
+                } else {
+                    // Finished typing
+                    typingArea.innerHTML += '<span class="cursor"></span>';
+                    launchConfetti();
+                    setTimeout(() => {
+                        window.open(imgUrl, '_blank');
+                    }, 1200);
+                }
+            }
+            type();
+        }
+
+        function launchConfetti() {
+            var end = Date.now() + (2 * 1000);
+            (function frame() {
+                confetti({ particleCount: 7, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4757', '#ffa502'] });
+                confetti({ particleCount: 7, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4757', '#ffa502'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
